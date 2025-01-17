@@ -1,52 +1,109 @@
-// src/reducers/currencyReducer.js
+/**
+ * Currency Reducer
+ * Manages the state updates for cryptocurrency data in the Redux store
+ */
 
-// Define the initial state for the currency slice
+/**
+ * Initial state configuration
+ * @typedef {Object} CurrencyState
+ * @property {string} selectedPair - Trading pair identifier (e.g., 'BTCUSD')
+ * @property {Array<Object>} priceData - Historical price data points
+ * @property {string} startDate - Start date for data range
+ * @property {string} endDate - End date for data range
+ * @property {boolean} isLoading - Loading state indicator
+ */
 const initialState = {
-  selectedPair: '', // Currently selected trading pair (e.g., 'BTCUSD')
-  priceData: [], // Array of price data for charting
-  startDate: '', // Start date for fetching price data
-  endDate: '', // End date for fetching price data
-  isLoading: false, // Indicates if data is being fetched
+  selectedPair: '',
+  priceData: [],
+  startDate: '',
+  endDate: '',
+  isLoading: false,
 };
 
-// Define the currencyReducer to handle different action types
+/**
+ * Action Types
+ * Constants for all possible currency reducer actions
+ */
+export const ACTION_TYPES = {
+  SET_SELECTED_PAIR: 'SET_SELECTED_PAIR',
+  SET_PRICE_DATA: 'SET_PRICE_DATA',
+  SET_START_DATE: 'SET_START_DATE',
+  SET_END_DATE: 'SET_END_DATE',
+  SET_LOADING: 'SET_LOADING',
+};
+
+/**
+ * Currency Reducer
+ * Handles state updates based on dispatched actions
+ * 
+ * @param {CurrencyState} state - Current state
+ * @param {Object} action - Action object containing type and payload
+ * @returns {CurrencyState} New state
+ */
 const currencyReducer = (state = initialState, action) => {
   switch (action.type) {
-    case 'SET_SELECTED_PAIR':
-      // Update the selected trading pair in the state
+    case ACTION_TYPES.SET_SELECTED_PAIR:
       return {
         ...state,
         selectedPair: action.payload,
       };
-    case 'SET_PRICE_DATA':
-      // Update the price data in the state
+
+    case ACTION_TYPES.SET_PRICE_DATA:
       return {
         ...state,
         priceData: action.payload,
       };
-    case 'SET_START_DATE':
-      // Update the start date in the state
+
+    case ACTION_TYPES.SET_START_DATE:
       return {
         ...state,
         startDate: action.payload,
       };
-    case 'SET_END_DATE':
-      // Update the end date in the state
+
+    case ACTION_TYPES.SET_END_DATE:
       return {
         ...state,
         endDate: action.payload,
       };
-    case 'SET_LOADING':
-      // Update the loading state
+
+    case ACTION_TYPES.SET_LOADING:
       return {
         ...state,
         isLoading: action.payload,
       };
+
     default:
-      // Return the current state if action type is unrecognized
       return state;
   }
 };
 
-// Export the reducer as the default export
+/**
+ * Action Creators
+ * Functions that create and return action objects
+ */
+export const setSelectedPair = (pair) => ({
+  type: ACTION_TYPES.SET_SELECTED_PAIR,
+  payload: pair,
+});
+
+export const setPriceData = (data) => ({
+  type: ACTION_TYPES.SET_PRICE_DATA,
+  payload: data,
+});
+
+export const setStartDate = (date) => ({
+  type: ACTION_TYPES.SET_START_DATE,
+  payload: date,
+});
+
+export const setEndDate = (date) => ({
+  type: ACTION_TYPES.SET_END_DATE,
+  payload: date,
+});
+
+export const setLoading = (isLoading) => ({
+  type: ACTION_TYPES.SET_LOADING,
+  payload: isLoading,
+});
+
 export default currencyReducer;

@@ -1,84 +1,111 @@
-// Import React for creating components
-import React from 'react';
-// Import PropTypes for type-checking props
-import PropTypes from 'prop-types';
-
 /**
- * ErrorBoundary component to catch JavaScript errors in its child component tree.
- * It prevents the entire application from crashing due to unexpected errors.
+ * ErrorBoundary Component
+ * Catches JavaScript errors in child component tree and displays a fallback UI
+ * 
+ * @component
+ * @extends {React.Component}
  */
+
+import React from 'react';
+import PropTypes from 'prop-types';
+import process from 'node:process';
+
 class ErrorBoundary extends React.Component {
   /**
-   * Initialize state with hasError set to false.
-   * @param {object} props - Component properties.
+   * Initialize error boundary state
    */
   constructor(props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = {
+      hasError: false,
+      error: null,
+      errorInfo: null
+    };
   }
 
   /**
-   * Update state when an error is caught.
-   * This lifecycle method is invoked after an error has been thrown by a descendant component.
-   * @param {Error} error - The error that was thrown.
-   * @returns {object} New state with hasError set to true.
+   * Updates state when an error occurs
+   * @static
+   * @param {Error} error - The error that was thrown
+   * @returns {Object} Updated state object
    */
-  static getDerivedStateFromError() {
-    // Update state to display the fallback UI
-    return { hasError: true };
+  static getDerivedStateFromError(error) {
+    return {
+      hasError: true,
+      error
+    };
   }
 
   /**
-   * Log error information.
-   * This lifecycle method is invoked after an error has been thrown by a descendant component.
-   * @param {Error} error - The error that was thrown.
-   * @param {object} info - Additional information about the error.
+   * Logs error information when caught
+   * @param {Error} error - The thrown error object
+   * @param {React.ErrorInfo} errorInfo - React error information
    */
-  componentDidCatch(error, info) {
-    // Log the error and additional info to the console
-    console.error('ErrorBoundary caught an error', error, info);
-    // Example: You can also log errors to an external service like Sentry here
-    // Sentry.captureException(error, { extra: info });
+  componentDidCatch(error, errorInfo) {
+    this.setState({
+      errorInfo
+    });
+
+    // Log error to console in development
+    if (process.env.NODE_ENV !== 'production') {
+      console.group('Error Boundary Caught Error');
+      console.error(error);
+      console.error(errorInfo.componentStack);
+      console.groupEnd();
+    }
+
+    // Example: Log to error reporting service
+    // logErrorToService(error, errorInfo);
   }
 
   /**
-   * Handler to reload the page.
-   * This can be triggered by a button in the fallback UI to allow users to attempt to recover.
+   * Handles page reload attempt
+   * @private
    */
   handleReload = () => {
     window.location.reload();
   };
 
   /**
-   * Render the fallback UI if an error has been caught.
-   * Otherwise, render the child components normally.
-   * @returns {JSX.Element} Fallback UI or child components.
+   * Renders either the error UI or the children components
+   * @returns {JSX.Element} The rendered component
    */
   render() {
     if (this.state.hasError) {
-      // Render a user-friendly fallback UI when an error is caught
       return (
-        <div className="flex flex-col items-center justify-center h-full text-red-500">
-          <h2 className="text-2xl mb-4">Error Info</h2>
-          {this.state.error ? this.state.error.toString() : "Something went wrong"}
-          <button
-            onClick={this.handleReload} // Reload the page when clicked
-            className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-          >
-            Reload Page
-          </button>
+        <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gray-900">
+          <div className="max-w-md w-full bg-gray-800 rounded-lg shadow-xl p-6 text-center">
+            <h2 className="text-2xl font-bold text-red-500 mb-4">
+              Oops! Something went wrong
+            </h2>
+            
+            <div className="text-gray-300 mb-6">
+              {this.state.error && (
+                <pre className="text-sm bg-gray-900 p-4 rounded overflow-auto">
+                  {this.state.error.toString()}
+                </pre>
+              )}
+            </div>
+
+            <button
+              onClick={this.handleReload}
+              className="px-6 py-2 bg-red-600 text-white rounded-lg
+                       hover:bg-red-700 transition-colors duration-200
+                       focus:outline-none focus:ring-2 focus:ring-red-500"
+            >
+              Try Again
+            </button>
+          </div>
         </div>
       );
     }
-    // If no error, render the child components as usual
+
     return this.props.children;
   }
 }
 
-// Define prop types for the ErrorBoundary component
 ErrorBoundary.propTypes = {
-  children: PropTypes.node.isRequired, // children prop should be a valid React node and is required
+  children: PropTypes.node.isRequired
 };
 
-// Export the ErrorBoundary component as the default export
 export default ErrorBoundary;

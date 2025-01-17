@@ -1,13 +1,58 @@
-<!doctype html>
+<!DOCTYPE html>
+<!--
+  Cryptocurrency Price Visualization App
+  A React application for tracking and analyzing cryptocurrency prices
+-->
 <html lang="en">
   <head>
+    <!-- Document metadata -->
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>crypto-app</title>
+    
+    <!-- SEO metadata -->
+    <meta name="description" content="Real-time cryptocurrency price tracking and visualization application" />
+    <meta name="keywords" content="cryptocurrency, bitcoin, ethereum, price tracker, charts" />
+    <meta name="author" content="Your Name" />
+    
+    <!-- Open Graph metadata for social sharing -->
+    <meta property="og:title" content="Crypto Price Tracker" />
+    <meta property="og:description" content="Track and analyze cryptocurrency prices in real-time" />
+    <meta property="og:type" content="website" />
+    
+    <!-- Favicon -->
+    <link 
+      rel="icon" 
+      type="image/svg+xml" 
+      href="/vite.svg" 
+    />
+    
+    <!-- Theme color for mobile browsers -->
+    <meta name="theme-color" content="#000000" />
+    
+    <!-- Application title -->
+    <title>Crypto Price Tracker</title>
+    
+    <!-- Preload critical assets -->
+    <link 
+      rel="preconnect" 
+      href="https://api.binance.com" 
+    />
   </head>
   <body>
+    <!-- Root element for React application -->
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    
+    <!-- Main application script -->
+    <script 
+      type="module" 
+      src="/src/main.jsx"
+    ></script>
+    
+    <!-- Fallback for JavaScript disabled browsers -->
+    <noscript>
+      <div style="text-align: center; padding: 20px;">
+        Please enable JavaScript to use this application.
+      </div>
+    </noscript>
   </body>
 </html>

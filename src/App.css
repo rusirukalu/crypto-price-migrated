@@ -1,20 +1,34 @@
+/* Custom Scrollbar Styles */
 @layer components {
-    .custom-scrollbar {
+  /* Base scrollbar styling - primarily for Firefox */
+  .custom-scrollbar {
+      /* Set thin scrollbar width for Firefox */
       scrollbar-width: thin;
+      /* Define scrollbar colors (thumb/track) for Firefox
+         First color: thumb color (gray)
+         Second color: track color (dark gray) */
       scrollbar-color: rgba(107, 114, 128, 0.5) rgba(17, 24, 39, 0.5);
-    }
-  
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 6px;
-    }
-  
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: rgba(17, 24, 39, 0.5);
-      border-radius: 3px;
-    }
-  
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background-color: rgba(107, 114, 128, 0.5);
-      border-radius: 3px;
-    }
   }
+
+  /* Scrollbar width for WebKit browsers (Chrome, Safari, Edge) */
+  .custom-scrollbar::-webkit-scrollbar {
+      /* Set scrollbar width to 6 pixels */
+      width: 6px;
+  }
+
+  /* Scrollbar track styling for WebKit browsers */
+  .custom-scrollbar::-webkit-scrollbar-track {
+      /* Dark semi-transparent background */
+      background: rgba(17, 24, 39, 0.5);
+      /* Rounded corners for track */
+      border-radius: 3px;
+  }
+
+  /* Scrollbar thumb (draggable part) styling for WebKit browsers */
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+      /* Light gray semi-transparent background */
+      background-color: rgba(107, 114, 128, 0.5);
+      /* Rounded corners for thumb */
+      border-radius: 3px;
+  }
+}

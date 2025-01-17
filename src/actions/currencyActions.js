@@ -1,129 +1,133 @@
-// src/actions/currencyActions.js
+/**
+ * Currency Actions
+ * Defines action creators and async operations for cryptocurrency data
+ */
 
-// Import axios for making HTTP requests
 import axios from 'axios';
 
+// Action Types
+export const ACTION_TYPES = {
+  SET_SELECTED_PAIR: 'SET_SELECTED_PAIR',
+  SET_PRICE_DATA: 'SET_PRICE_DATA',
+  SET_START_DATE: 'SET_START_DATE',
+  SET_END_DATE: 'SET_END_DATE',
+  SET_LOADING: 'SET_LOADING',
+  SET_ERROR: 'SET_ERROR'
+};
+
+// API Configuration
+const API_CONFIG = {
+  BASE_URL: 'https://api.binance.com/api/v3',
+  ENDPOINTS: {
+    KLINES: '/klines'
+  },
+  DEFAULT_LIMIT: 1000,
+  DEFAULT_INTERVAL: '1d'
+};
+
 /**
- * Action creator to set the selected trading pair.
- * @param {string} pair - The trading pair selected by the user (e.g., 'BTCUSD').
- * @returns {object} Action with type 'SET_SELECTED_PAIR' and payload of the selected pair.
+ * Synchronous Action Creators
  */
 export const setSelectedPair = (pair) => ({
-  type: 'SET_SELECTED_PAIR',
-  payload: pair,
+  type: ACTION_TYPES.SET_SELECTED_PAIR,
+  payload: pair
 });
 
-/**
- * Action creator to set the fetched price data.
- * @param {Array} data - Array of price data objects.
- * @returns {object} Action with type 'SET_PRICE_DATA' and payload of the price data.
- */
 export const setPriceData = (data) => ({
-  type: 'SET_PRICE_DATA',
-  payload: data,
+  type: ACTION_TYPES.SET_PRICE_DATA,
+  payload: data
 });
 
-/**
- * Action creator to set the start date for fetching price data.
- * @param {string} date - The start date in 'YYYY-MM-DD' format.
- * @returns {object} Action with type 'SET_START_DATE' and payload of the start date.
- */
 export const setStartDate = (date) => ({
-  type: 'SET_START_DATE',
-  payload: date,
+  type: ACTION_TYPES.SET_START_DATE,
+  payload: date
 });
 
-/**
- * Action creator to set the end date for fetching price data.
- * @param {string} date - The end date in 'YYYY-MM-DD' format.
- * @returns {object} Action with type 'SET_END_DATE' and payload of the end date.
- */
 export const setEndDate = (date) => ({
-  type: 'SET_END_DATE',
-  payload: date,
+  type: ACTION_TYPES.SET_END_DATE,
+  payload: date
 });
 
-/**
- * Action creator to set the loading state.
- * @param {boolean} isLoading - Indicates whether data is being loaded.
- * @returns {object} Action with type 'SET_LOADING' and payload of the loading state.
- */
 export const setLoading = (isLoading) => ({
-  type: 'SET_LOADING',
-  payload: isLoading,
+  type: ACTION_TYPES.SET_LOADING,
+  payload: isLoading
+});
+
+export const setError = (error) => ({
+  type: ACTION_TYPES.SET_ERROR,
+  payload: error
 });
 
 /**
- * Helper function to fetch kline (price) data from Binance API.
- * @param {string} symbol - The trading pair symbol (e.g., 'BTCUSD').
- * @param {string} interval - The interval for kline data (e.g., '1d' for daily).
- * @param {number} startTime - Start time in milliseconds since Unix epoch.
- * @param {number} endTime - End time in milliseconds since Unix epoch.
- * @returns {Promise<Array>} Promise resolving to the fetched kline data.
+ * Fetches kline data from Binance API
+ * @param {Object} params - Kline request parameters
+ * @param {string} params.symbol - Trading pair symbol
+ * @param {string} params.interval - Time interval
+ * @param {number} params.startTime - Start timestamp
+ * @param {number} params.endTime - End timestamp
+ * @returns {Promise<Array>} Kline data
+ * @throws {Error} API or network errors
  */
-const fetchKlineData = async (symbol, interval, startTime, endTime) => {
-  const params = {
-    symbol,
-    interval,
-    startTime,
-    endTime,
-    limit: 1000, // Binance's maximum limit for klines
-  };
-
+const fetchKlineData = async ({ symbol, interval, startTime, endTime }) => {
   try {
-    // Make a GET request to Binance's kline endpoint with query parameters
-    const response = await axios.get('https://api.binance.com/api/v3/klines', {
-      params,
+    const response = await axios.get(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.KLINES}`, {
+      params: {
+        symbol,
+        interval,
+        startTime,
+        endTime,
+        limit: API_CONFIG.DEFAULT_LIMIT
+      }
     });
-    return response.data; // Return the raw kline data
+    return response.data;
   } catch (error) {
     if (error.response) {
-      // The server responded with a status code outside of 2xx
       throw new Error(`Binance API Error: ${error.response.data.msg}`);
-    } else if (error.request) {
-      // The request was made but no response was received
-      throw new Error(
-        'No response from Binance API. Please check your network connection.'
-      );
-    } else {
-      // Something else happened while setting up the request
-      throw new Error(`Error: ${error.message}`);
     }
+    if (error.request) {
+      throw new Error('Network Error: Unable to reach Binance API');
+    }
+    throw new Error(`Request Error: ${error.message}`);
   }
 };
 
 /**
- * Thunk action creator to fetch price data based on selected pair and date range.
- * Dispatches actions to update the Redux store based on the fetch status.
- * @param {string} selectedPair - The trading pair selected by the user.
- * @param {string} startDate - The start date in 'YYYY-MM-DD' format.
- * @param {string} endDate - The end date in 'YYYY-MM-DD' format.
- * @returns {Function} A thunk function that performs the asynchronous fetch.
+ * Transforms raw kline data into chart-friendly format
+ * @param {Array} data - Raw kline data
+ * @returns {Array<Object>} Transformed price data
  */
-export const fetchPriceData = (selectedPair, startDate, endDate) => async (dispatch) => {
-  // Dispatch action to indicate loading has started
+const transformPriceData = (data) => {
+  return data.map(item => ({
+    x: new Date(item[0]).toLocaleDateString(),
+    y: parseFloat(item[4]) // Closing price
+  }));
+};
+
+/**
+ * Fetches and processes price data
+ * @param {Object} params - Request parameters
+ * @param {string} params.selectedPair - Trading pair
+ * @param {string} params.startDate - Start date
+ * @param {string} params.endDate - End date
+ */
+export const fetchPriceData = ({ selectedPair, startDate, endDate }) => async (dispatch) => {
   dispatch(setLoading(true));
+  dispatch(setError(null));
+
   try {
-    // Convert dates to Unix timestamp in milliseconds and fetch kline data
-    const data = await fetchKlineData(
-      selectedPair,
-      '1d', // Daily interval
-      new Date(startDate).getTime(),
-      new Date(endDate).getTime()
-    );
-    // Transform the raw data into a format suitable for charting
-    const prices = data.map(item => ({
-      x: new Date(item[0]).toLocaleDateString(), // Date string
-      y: parseFloat(item[4]) // Closing price as a float
-    }));
-    // Dispatch action to set the fetched price data
-    dispatch(setPriceData(prices));
+    const data = await fetchKlineData({
+      symbol: selectedPair,
+      interval: API_CONFIG.DEFAULT_INTERVAL,
+      startTime: new Date(startDate).getTime(),
+      endTime: new Date(endDate).getTime()
+    });
+
+    const transformedData = transformPriceData(data);
+    dispatch(setPriceData(transformedData));
   } catch (error) {
-    // Log any errors encountered during the fetch
-    console.error('Error fetching price data:', error);
-    // Optionally, you can dispatch an error action here to handle it in the UI
+    console.error('Price data fetch failed:', error);
+    dispatch(setError(error.message));
   } finally {
-    // Dispatch action to indicate loading has finished
     dispatch(setLoading(false));
   }
 };
